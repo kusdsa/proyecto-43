@@ -1,0 +1,220 @@
+juegos = {
+    'G001': ['Eclipse Runner', 'PC', 'accion', 'T', True, 'NovaStudio'],
+    'G002': ['Puzzle Atlas', 'Switch', 'puzzle', 'E', False, 'BrightWorks'],
+    'G003': ['Sky Legends', 'PS5', 'aventura', 'T', True, 'OrionGames'],
+    'G004': ['Racing Pulse', 'PC', 'carreras', 'E', True, 'VelocityLab'],
+    'G005': ['Mystic Farm', 'Switch', 'simulacion', 'E', False, 'GreenSeed'],
+    'G006': ['Shadow Tactics', 'Xbox', 'estrategia', 'M', False, 'IronGate']
+}
+
+inventario = {
+    'G001': [9990, 7],
+    'G002': [19990, 0],
+    'G003': [42990, 3],
+    'G004': [14990, 5],
+    'G005': [17990, 9],
+    'G006': [39990, 2]
+}
+
+def validar_txt(texto):
+    if texto == "" or texto == " ":
+        return False
+    else:
+        return True
+
+def validar_codigo(cod):
+    if validar_txt(cod) == False:
+        return False
+    for c in juegos:
+        if c.upper() == cod.upper():
+            return False
+    return True
+
+def val_clasif(c):
+    if c == 'E' or c == 'T' or c == 'M':
+        return True
+    else:
+        return False
+
+def multi(m):
+    if m == 's' or m == 'n' or m == 'S' or m == 'N':
+        return True
+    return False
+
+def val_num(n):
+    if n > 0:
+        return True
+    else:
+        return False
+
+def stock_plat(p):
+    tot = 0
+    for c, d in juegos.items():
+        if d[1].upper() == p.upper():
+            tot = tot + inventario[c][1]
+    print("El total de stock disponibles es:", tot)
+
+def buscar_rango(minimo, maximo):
+    lista = []
+    for c in inventario:
+        precio = inventario[c][0]
+        stk = inventario[c][1]
+        if precio >= minimo and precio <= maximo and stk > 0:
+            nombre = juegos[c][0]
+            lista.append(nombre + "--" + c)
+    
+    if len(lista) > 0:
+        lista.sort()
+        print("Los juegos encontrados son:", lista)
+    else:
+        print("No hay juegos en ese rango de precios.")
+
+def act_precio(c, p_nuevo):
+    for clave in inventario:
+        if clave.upper() == c.upper():
+            inventario[clave][0] = p_nuevo
+            return True
+    return False
+
+def agregar(cod, tit, p, gen, clas, m, ed, pre, st):
+    for cl in juegos:
+        if cl.upper() == cod.upper():
+            return False
+    
+    if m == 's' or m == 'S':
+        multiplayer = True
+    else:
+        multiplayer = False
+        
+    juegos[cod.upper()] = [tit, p, gen, clas, multiplayer, ed]
+    inventario[cod.upper()] = [pre, st]
+    return True
+
+def borrar(cod):
+    for c in list(juegos.keys()):
+        if c.upper() == cod.upper():
+            del juegos[c]
+            del inventario[c]
+            return True
+    return False
+
+opcion = "0"
+while opcion != "6":
+    print("\n========== MENÚ PRINCIPAL ==========")
+    print("1. Stock por plataforma")
+    print("2. Búsqueda de juegos por rango de precio")
+    print("3. Actualizar precio de juego")
+    print("4. Agregar juego")
+    print("5. Eliminar juego")
+    print("6. Salir")
+    print("=====================================")
+    
+    opcion = input("Ingrese opción: ")
+    
+    if opcion == "1":
+        plataforma = input("Ingrese plataforma a consultar: ")
+        stock_plat(plataforma)
+        
+    elif opcion == "2":
+        listo = False
+        while listo == False:
+            try:
+                pmin = int(input("Ingrese precio mínimo: "))
+                pmax = int(input("Ingrese precio máximo: "))
+                if pmin >= 0 and pmax >= pmin:
+                    buscar_rango(pmin, pmax)
+                    listo = True
+                else:
+                    print("Valores fuera de rango permitido. El mínimo debe ser >= 0 y menor o igual al máximo.")
+            except:
+                print("Debe ingresar valores enteros")
+                
+    elif opcion == "3":
+        seguir = "s"
+        while seguir == "s" or seguir == "S":
+            cod = input("Ingrese código del juego: ")
+            try:
+                np = int(input("Ingrese nuevo precio: "))
+                if np > 0:
+                    if act_precio(cod, np) == True:
+                        print("Precio actualizado")
+                    else:
+                        print("El código no existe")
+                else:
+                    print("El precio debe ser un entero positivo.")
+            except:
+                print("El precio debe ser un número entero.")
+            
+            seguir = input("¿Desea actualizar otro precio (s/n)?: ")
+            
+    elif opcion == "4":
+        c = input("Ingrese código del juego: ")
+        if validar_codigo(c) == False:
+            print("Error: Código inválido o ya existe.")
+            continue
+            
+        t = input("Ingrese título: ")
+        if validar_txt(t) == False:
+            print("Error: Título inválido.")
+            continue
+            
+        p = input("Ingrese plataforma: ")
+        if validar_txt(p) == False:
+            print("Error: Plataforma inválida.")
+            continue
+            
+        g = input("Ingrese género: ")
+        if validar_txt(g) == False:
+            print("Error: Género inválido.")
+            continue
+            
+        cl = input("Ingrese clasificación: ")
+        if val_clasif(cl) == False:
+            print("Error: Clasificación inválida. Debe ser exactamente 'E', 'T' o 'M'.")
+            continue
+            
+        m = input("¿Es multiplayer? (s/n): ")
+        if multi(m) == False:
+            print("Error: Respuesta inválida. Debe ser 's' o 'n'.")
+            continue
+            
+        e = input("Ingrese editor: ")
+        if validar_txt(e) == False:
+            print("Error: Editor inválido.")
+            continue
+            
+        try:
+            pr = int(input("Ingrese precio: "))
+            if val_num(pr) == False:
+                print("Error: Precio inválido. Debe ser mayor a 0.")
+                continue
+        except:
+            print("Error: El precio debe ser un número entero.")
+            continue
+            
+        try:
+            st = int(input("Ingrese stock: "))
+            if st < 0:
+                print("Error: Stock inválido. Debe ser mayor o igual a 0.")
+                continue
+        except:
+            print("Error: El stock debe ser un número entero.")
+            continue
+            
+        if agregar(c, t, p, g, cl, m, e, pr, st) == True:
+            print("Juego agregado")
+        else:
+            print("El código ya existe")
+            
+    elif opcion == "5":
+        codigo = input("Ingrese código del juego a eliminar: ")
+        if borrar(codigo) == True:
+            print("Juego eliminado")
+        else:
+            print("El código no existe")
+            
+    elif opcion == "6":
+        print("Programa finalizado.")
+        
+    else:
+        print("Debe seleccionar una opción válida")
